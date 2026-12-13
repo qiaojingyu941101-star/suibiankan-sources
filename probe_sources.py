@@ -28,48 +28,28 @@ def probe(name, url, timeout=8, uas=None, expect=None):
     return out
 
 def main():
-    sources = [
-        ("影视/大众","https://cdn.dzzyapi.com/api.php/provide/vod/"),
-        ("影视/不语","http://38.76.202.248:8203/"),
-        ("影视/芒果","https://caiji.mgzyapi.com/api.php/provide/vod/"),
-        ("影视/巨量","https://api.juliang.live/api/provide/vod/"),
-        ("影视/厂长","https://api.changzhang.tv/api.php/provide/vod/"),
-        ("影视/猫眼","https://api.maoyanapi.top/api.php/provide/vod/"),
-        ("影视/极速","https://jszyapi.com/api.php/provide/vod/"),
-        ("影视/光速","https://api.guangsuapi.com/api.php/provide/vod/"),
-        ("影视/魔都","https://www.mdzyapi.com/api.php/provide/vod/"),
-        ("影视/非凡","http://api.ffzyapi.com/api.php/provide/vod/"),
-        ("影视/西瓜","https://caiji.xgzyapi.com/api.php/provide/vod/"),
-        ("影视/蛋蛋","https://post.cfysoft.cc/api.php/provide/vod/from/YYNB/"),
-        ("影视/天堂","http://caiji.dyttzyapi.com/api.php/provide/vod/"),
-        ("影视/红牛","https://www.hongniuzy2.com/api.php/provide/vod/"),
-        ("影视/量子","https://cj.lziapi.com/api.php/provide/vod/at/json/"),
-        ("影视/暴风","https://bfzyapi.com/api.php/provide/vod/"),
-        ("影视/虎牙","https://www.huyaapi.com/api.php/provide/vod/at/json"),
-        ("短剧/旺旺","https://api.wwzy.tv/api.php/provide/vod/"),
-        ("解析/YYNB","https://json.cfysoft.cc/api/"),
-        ("解析/69mini","https://jiexi.69mini.com/api/?key=ff95d2151c685b6587759f39792a1c36&url=https://v.qq.com"),
-        ("解析/yparse","https://jx.yparse.com/index.php?url=https://v.qq.com"),
-        ("解析/wolong","https://jx.wolongzywcdn.com:65/m3u8.php?url=https://v.qq.com"),
-        ("解析/dmplay","https://dmplay.knowhub.vip/d?url=https://v.qq.com"),
-        ("解析/抖音","https://videodl.opengl.top/api/v1/douyin/parse"),
-        ("后端/Supabase","https://supabase.opengl.top/rest/v1/"),
-        ("IPTV总表","https://danboxingqiu.cn/iptv.m3u"),
-        ("自建源8000","http://38.76.202.248:8000/"),
-        ("网站/看片狂人","https://kpkuang.fun/"),
-        ("网站/SeedHub","https://sidhub.cc/"),
-        ("网站/aikanbot","https://v.aikanbot.com/billboard.html"),
-    ]
+    cfg = json.load(open("sources.json", encoding="utf-8"))
+    sources = []
+    for cat in ["vod", "shortplay"]:
+        for r in cfg[cat]:
+            if r.get("enabled", True):
+                sources.append((f"{'影视' if cat=='vod' else '短剧'}/{r['name']}", r["url"]))
+    for r in cfg["resolvers"]:
+        if r.get("enabled", True):
+            sources.append((f"解析/{r['name']}", r["url"]))
+    for r in cfg["danmaku"]:
+        if r.get("enabled", True):
+            sources.append((f"弹幕/{r['name']}", r["url"]))
     tvbox_only = {"tvbox": UAS["tvbox"]}
-    try:
-        lr = json.load(open("live_resource.json", encoding="utf-8"))
-        for r in lr:
-            u = (r.get("url") or "").strip()
-            if u and (r.get("url2") or "").strip():
-                sources.append((f"直播/{r['name']}线1", u, tvbox_only))
-    except Exception as e:
-        print("直播加载失败:", e)
-
+    for r in cfg["live"]:
+        if not r.get("enabled", True):
+            continue
+        u = r.get("url") or ""
+        if u:
+            sources.append((f"直播/{r['name']}主线", u, tvbox_only))
+        b = r.get("backup") or ""
+        if b:
+            sources.append((f"直播/{r['name']}备线", b, tvbox_only))
     print(f"共 {len(sources)} 个目标，开始并发探测...")
     t0 = time.time()
     results = []
