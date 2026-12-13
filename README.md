@@ -2,6 +2,12 @@
 
 自用影视 App 的动态源配置。App 启动时拉取 `sources.json`，无需发版即可增删源、切换可用状态。
 
+## App 拉取地址（已实测可用）
+
+```
+https://raw.githubusercontent.com/qiaojingyu941101-star/suibiankan-sources/main/sources.json
+```
+
 ## 文件说明
 
 | 文件 | 用途 |
@@ -29,7 +35,7 @@
 ```dart
 // 1. 启动时拉取
 final resp = await http.get(Uri.parse(
-  'https://raw.githubusercontent.com/<你的用户名>/danbo-sources/main/sources.json'));
+  'https://raw.githubusercontent.com/qiaojingyu941101-star/suibiankan-sources/main/sources.json'));
 if (resp.statusCode == 200) {
   final cfg = jsonDecode(resp.body);
   // 2. 缓存到本地 + 记录 updated_at
